@@ -1,0 +1,131 @@
+"""
+Bank Account Simulator with Transaction History
+Topics: Functions · Lists · Loops · If statements
+"""
+
+from datetime import datetime
+
+
+def create_account(name, initial_balance):
+    """Create a new bank account with the given name and initial balance."""
+    account = {
+        "name": name,
+        "balance": initial_balance,
+        "transaction_history": []
+    }
+    return account
+
+
+def perform_transaction(account, amount, transaction_type):
+    """
+    Perform a deposit or withdraw transaction.
+    Includes overdraft protection for withdrawals.
+    """
+    if transaction_type == "deposit":
+        account["balance"] += amount
+        date = datetime.now().strftime("%Y-%m-%d %H:%M")
+        account["transaction_history"].append((date, transaction_type, amount))
+        print(f"Deposited ${amount}. New balance: ${account['balance']}")
+        return True
+    elif transaction_type == "withdraw":
+        if amount > account["balance"]:
+            print(f"Overdraft protection: Cannot withdraw ${amount}. "
+                  f"Your balance is ${account['balance']}.")
+            return False
+        account["balance"] -= amount
+        date = datetime.now().strftime("%Y-%m-%d %H:%M")
+        account["transaction_history"].append((date, transaction_type, amount))
+        print(f"Withdrawn ${amount}. New balance: ${account['balance']}")
+        return True
+    else:
+        print("Invalid transaction type. Use 'deposit' or 'withdraw'.")
+        return False
+
+
+def show_transaction_history(account):
+    """Display the transaction history for the account."""
+    print(f"\n--- Transaction History for {account['name']} ---")
+    if not account["transaction_history"]:
+        print("No transactions yet.")
+    else:
+        for date, type, amount in account["transaction_history"]:
+            print(f"{date} | {type} | ${amount}")
+    print()
+
+
+def monthly_summary(account):
+    """Show monthly summary: total deposits, withdrawals, and final balance."""
+    total_deposits = 0
+    total_withdrawals = 0
+    
+    for date, type, amount in account["transaction_history"]:
+        if type == "deposit":
+            total_deposits += amount
+        elif type == "withdraw":
+            total_withdrawals += amount
+    
+    print(f"\n--- Monthly Summary for {account['name']} ---")
+    print(f"Total Deposits: ${total_deposits}")
+    print(f"Total Withdrawals: ${total_withdrawals}")
+    print(f"Final Balance: ${account['balance']}")
+    print()
+
+
+def main():
+    """Main program that runs the banking system menu loop."""
+    account = None
+    
+    while True:
+        print("=" * 50)
+        print("BANK ACCOUNT SIMULATOR")
+        print("=" * 50)
+        
+        if account is None:
+            print("1. Create Account")
+        else:
+            print(f"Account: {account['name']} | Balance: ${account['balance']}")
+            print("2. Deposit")
+            print("3. Withdraw")
+            print("4. Show Transaction History")
+            print("5. Monthly Summary")
+            print("6. Exit")
+        
+        print()
+        choice = input("Enter choice: ").strip()
+        
+        if choice == "1" and account is None:
+            name = input("Enter account name: ").strip()
+            initial_balance = float(input("Enter initial balance: ").strip())
+            account = create_account(name, initial_balance)
+            print(f"Account created for {name} with ${initial_balance}")
+        
+        elif choice == "2" and account is not None:
+            amount = float(input("Enter deposit amount: ").strip())
+            if amount > 0:
+                perform_transaction(account, amount, "deposit")
+            else:
+                print("Amount must be positive.")
+        
+        elif choice == "3" and account is not None:
+            amount = float(input("Enter withdrawal amount: ").strip())
+            if amount > 0:
+                perform_transaction(account, amount, "withdraw")
+            else:
+                print("Amount must be positive.")
+        
+        elif choice == "4" and account is not None:
+            show_transaction_history(account)
+        
+        elif choice == "5" and account is not None:
+            monthly_summary(account)
+        
+        elif choice == "6":
+            print("Thank you for using the Bank Account Simulator!")
+            break
+        
+        else:
+            print("Invalid choice or no account created yet.")
+
+
+if __name__ == "__main__":
+    main()
